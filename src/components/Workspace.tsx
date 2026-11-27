@@ -1,6 +1,8 @@
+import { useState, useEffect } from 'react';
 import type { Presentation } from '../types/presentation.js';
 import { SlideProperties } from './SlideProperties.js';
-import { SlidePreview } from './SlidePreview.js';
+import { InteractiveCanvas } from './InteractiveCanvas.js';
+import { TextStylePanel } from './TextStylePanel.js';
 import styles from './Workspace.module.css';
 
 type WorkspaceProps = {
@@ -8,9 +10,15 @@ type WorkspaceProps = {
 };
 
 function Workspace({ presentation }: WorkspaceProps) {
-  const activeSlide = presentation.slides.find(
-    (slide) => slide.id === presentation.activeSlideId
-  ) || presentation.slides[0];
+  const [selectedObjectIds, setSelectedObjectIds] = useState<string[]>([]);
+
+  const activeSlide =
+    presentation.slides.find((slide) => slide.id === presentation.activeSlideId) ||
+    presentation.slides[0];
+
+  useEffect(() => {
+    setSelectedObjectIds([]);
+  }, [activeSlide?.id]);
 
   if (!activeSlide) {
     return (
@@ -20,14 +28,33 @@ function Workspace({ presentation }: WorkspaceProps) {
     );
   }
 
+  const slideObjects = activeSlide.objects || [];
+  const selectedObject =
+    selectedObjectIds.length === 1
+      ? slideObjects.find((obj) => obj.id === selectedObjectIds[0])
+      : undefined;
+
   return (
     <main className={styles.workspaceContainer}>
       <SlideProperties slide={activeSlide} presentation={presentation} />
       <div className={styles.previewWrapper}>
-        <SlidePreview slide={activeSlide} width={800} height={450} />
+        <div className={styles.editorColumn}>
+          <div className={styles.toolbarSlot}>
+            {selectedObject?.type === 'text' && (
+              <TextStylePanel textObject={selectedObject} />
+            )}
+          </div>
+          <InteractiveCanvas
+            currentSlideId={activeSlide.id}
+            objects={slideObjects}
+            background={activeSlide.background}
+            selectedObjectIds={selectedObjectIds}
+            onSelectionChange={setSelectedObjectIds}
+          />
+        </div>
       </div>
     </main>
   );
-};
+}
 
-export {Workspace}
+export { Workspace };

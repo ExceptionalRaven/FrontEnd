@@ -1,3 +1,15 @@
+type TextStyleUpdate = {
+  id: string;
+  fontFamily: string;
+  fontSize: number;
+  fontColor: string;
+};
+
+type ObjectResizeUpdate = {
+  id: string
+  size: Size
+}
+
 type Position = {
   x: number;
   y: number;
@@ -29,4 +41,16 @@ type ImageObject = {
 
 type SlideObject = TextObject | ImageObject;
 
-export { TextObject, ImageObject, SlideObject, Position, Size };
+type ObjectMoveUpdate = {
+  id: string;
+  position: Position;
+};
+export { TextObject, 
+  ImageObject, 
+  SlideObject, 
+  Position, 
+  Size, 
+  ObjectMoveUpdate, 
+  ObjectResizeUpdate, 
+  TextStyleUpdate 
+};

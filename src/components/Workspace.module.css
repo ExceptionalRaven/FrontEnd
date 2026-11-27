@@ -21,3 +21,18 @@
     padding: 20px;
     overflow: auto;
 }
+
+.editorColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px; /* Отступ между панелью свойств текста и слайдом */
+}
+
+.toolbarSlot {
+  width: 800px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}

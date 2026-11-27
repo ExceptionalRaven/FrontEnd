@@ -1,6 +1,21 @@
 import type { Slide } from '../types/slide.js';
-import type { TextObject, ImageObject, SlideObject } from '../types/objects.js';
+import type { TextObject, ImageObject, ObjectMoveUpdate, ObjectResizeUpdate, TextStyleUpdate } from '../types/objects.js';
 import { generateId } from './id.js';
+import type { Presentation } from '../types/presentation.js';
+
+function removeObjectFromPresentation(
+  presentation: Presentation,
+  objectId: string
+): Presentation {
+  return {
+    ...presentation,
+    slides: presentation.slides.map((slide) =>
+      slide.id === presentation.activeSlideId
+        ? removeObject(slide, objectId)
+        : slide
+    ),
+  };
+}
 
 function addTextObject( slide: Slide, content: string, x: number, y: number, width: number, height: number, fontFamily: string, fontSize: number, fontColor: string): Slide {
   const newObject: 
@@ -87,6 +102,56 @@ function updateTextObjectStyle( slide: Slide, objectId: string, fontFamily: stri
   };
 }
 
+function moveObjectsOnPresentation(
+  presentation: Presentation,
+  updates: ObjectMoveUpdate[]
+): Presentation {
+  return {
+    ...presentation,
+    slides: presentation.slides.map((slide) => {
+      if (slide.id !== presentation.activeSlideId) {
+        return slide;
+      }
+      
+      return updates.reduce(
+        (updatedSlide, { id, position }) =>
+          moveObject(updatedSlide, id, position.x, position.y),
+        slide
+      );
+    }),
+  };
+}
+
+function resizeObjectOnPresentation(
+  presentation: Presentation,
+  { id, size }: ObjectResizeUpdate
+): Presentation {
+  return {
+    ...presentation,
+    slides: presentation.slides.map((slide) => {
+      if (slide.id !== presentation.activeSlideId) {
+        return slide;
+      }
+      return resizeObject(slide, id, size.width, size.height);
+    }),
+  };
+}
+
+function updateTextObjectStyleOnPresentation(
+  presentation: Presentation,
+  { id, fontFamily, fontSize, fontColor }: TextStyleUpdate
+): Presentation {
+  return {
+    ...presentation,
+    slides: presentation.slides.map((slide) => {
+      if (slide.id !== presentation.activeSlideId) {
+        return slide;
+      }
+      return updateTextObjectStyle(slide, id, fontFamily, fontSize, fontColor);
+    }),
+  };
+}
+
 export {
   addTextObject,
   addImageObject,
@@ -94,4 +159,8 @@ export {
   moveObject,
   resizeObject,
   updateTextObjectStyle,
+  removeObjectFromPresentation,
+  moveObjectsOnPresentation,
+  resizeObjectOnPresentation,
+  updateTextObjectStyleOnPresentation
 };

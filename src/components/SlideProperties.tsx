@@ -13,7 +13,7 @@ type SlidePropertiesProps = {
 
 function SlideProperties({ slide }: SlidePropertiesProps) {
     const currentColor = slide.background.type === 'color' ? slide.background.value : '#ffffff';
-
+    
     const handleAddText = () => {
         dispatch((currPresentation: Presentation) => {
             const activeSlide = currPresentation.slides.find(s => s.id === currPresentation.activeSlideId);
@@ -71,7 +71,7 @@ function SlideProperties({ slide }: SlidePropertiesProps) {
                     value={currentColor} 
                     onChange={handleColorChange} 
                 />
-            </div>
+                </div>
 
             <div className={styles.divider} />
 
@@ -79,8 +79,8 @@ function SlideProperties({ slide }: SlidePropertiesProps) {
                 <Button text="+ Добавить текст" onClick={handleAddText} />
                 <Button text="+ Добавить картинку" onClick={handleAddImage} />
             </div>
-        </div>
-    );
-};
+    </div>
+  );
+}
 
 export {SlideProperties}

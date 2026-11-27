@@ -3,8 +3,8 @@ import { App } from './components/App.js';
 import { addEditorChangeHandler, setInitialState, getState } from './editor.js';
 import { createTestPresentation } from './data.js';
 
-const initialData = createTestPresentation();
-setInitialState(initialData);
+const testPres = createTestPresentation();
+setInitialState(testPres);
 
 const container = document.getElementById('root');
 if (!container) {
@@ -19,6 +19,7 @@ function renderApp(): void {
     root.render(<App presentation={currentState} />);
   }
 }
+
 
 renderApp();
 
