@@ -3,19 +3,17 @@ import type { Presentation } from '../types/presentation.js';
 import { generateId } from './id.js';
 
 function addSlide(presentation: Presentation, slideName: string = 'Новый слайд'): Presentation {
-  // 1. Создаем новый объект слайда с обязательным уникальным ID
   const newSlide: Slide = {
-    id: generateId(), // <-- Самое главное: уникальный ID!
+    id: generateId(),
     name: slideName,
-    background: { type: 'none' }, // или цвет по умолчанию
+    background: { type: 'none' },
     objects: [],
   };
 
-  // 2. Возвращаем новый объект презентации (иммутабельно)
   return {
     ...presentation,
     slides: [...presentation.slides, newSlide],
-    activeSlideId: newSlide.id, // Сразу делаем новый слайд активным (или оставляем старый — зависит от логики)
+    activeSlideId: newSlide.id,
   };
 }
 
@@ -58,7 +56,7 @@ function duplicateSlide(presentation: Presentation, slideId: string): Presentati
     ...targetSlide,
     id: generateId(),
     name: `Копия ${targetSlide.name}`,
-    objects: targetSlide.objects.map(obj => ({ ...obj, id: generateId() })), // копирование объектов с новыми ID
+    objects: targetSlide.objects.map(obj => ({ ...obj, id: generateId() })),
   };
 
   const slides = [...presentation.slides];
@@ -90,7 +88,7 @@ function setSlideBackgroundGradient(slide: Slide, colors: string[], angle?: numb
     background: {
       type: 'gradient',
       colors,
-      ...(angle !== undefined ? { angle } : {}), // добавляем angle в объект только если он передан
+      ...(angle !== undefined ? { angle } : {}),
     },
   };
 }
@@ -99,6 +97,18 @@ function clearSlideBackground(slide: Slide): Slide {
   return {
     ...slide,
     background: { type: 'none' },
+  };
+}
+
+function updateActiveSlideBackground(
+  presentation: Presentation,
+  updater: (slide: Slide) => Slide
+): Presentation {
+  return {
+    ...presentation,
+    slides: presentation.slides.map((s) =>
+      s.id === presentation.activeSlideId ? updater(s) : s
+    ),
   };
 }
 
@@ -112,4 +122,5 @@ export {
   setSlideBackgroundImage,
   setSlideBackgroundGradient,
   clearSlideBackground,
+  updateActiveSlideBackground
 };

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import type { SlideObject, Position } from '../types/objects.js';
 import { dispatch } from '../editor.js';
 import { moveObjectsOnPresentation } from '../functions/objects.js';
@@ -83,45 +83,46 @@ function useObjectDrag({
     };
   }, [isDragging, slideRef, wasDraggedRef]);
 
-  const handleObjectMouseDown = (e: React.MouseEvent, objectId: string) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    e.stopPropagation();
+  const handleObjectMouseDown = useCallback(
+    (e: React.MouseEvent, objectId: string) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
 
-    startedOnObjectRef.current = true;
-    wasDraggedRef.current = false;
+      startedOnObjectRef.current = true;
+      wasDraggedRef.current = false;
 
-    if (e.shiftKey) return;
+      if (e.shiftKey) return;
 
-    const slideRect = slideRef.current?.getBoundingClientRect();
-    if (!slideRect) return;
+      const slideRect = slideRef.current?.getBoundingClientRect();
+      if (!slideRect) return;
 
-    const idsToMove = selectedObjectIds.includes(objectId)
-      ? selectedObjectIds
-      : [objectId];
+      const idsToMove = selectedObjectIds.includes(objectId)
+        ? selectedObjectIds
+        : [objectId];
 
-    if (!selectedObjectIds.includes(objectId)) {
-      onSelectionChange([objectId]);
-    }
-
-    const initialPositions: Record<string, Position> = {};
-    objects.forEach((obj) => {
-      if (idsToMove.includes(obj.id)) {
-        initialPositions[obj.id] = { x: obj.position.x, y: obj.position.y };
+      if (!selectedObjectIds.includes(objectId)) {
+        onSelectionChange([objectId]);
       }
-    });
 
-    dragInfoRef.current = {
-      ids: idsToMove,
-      startMouse: {
-        x: e.clientX - slideRect.left,
-        y: e.clientY - slideRect.top,
-      },
-      initialPositions,
-    };
+      const initialPositions: Record<string, Position> = {};
+      objects.forEach((obj) => {
+        if (idsToMove.includes(obj.id)) {
+          initialPositions[obj.id] = { x: obj.position.x, y: obj.position.y };
+        }
+      });
 
-    setIsDragging(true);
-  };
+      dragInfoRef.current = {
+        ids: idsToMove,
+        startMouse: {
+          x: e.clientX - slideRect.left,
+          y: e.clientY - slideRect.top,
+        },
+        initialPositions,
+      };
+
+      setIsDragging(true);
+  }, [objects, selectedObjectIds, onSelectionChange, slideRef, wasDraggedRef, startedOnObjectRef]);
 
   return {
     isDragging,

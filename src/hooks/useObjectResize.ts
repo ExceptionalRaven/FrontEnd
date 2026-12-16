@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import type { SlideObject, Position, Size } from '../types/objects.js';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import type { Position, Size, SlideObject } from '../types/objects.js';
 import { dispatch } from '../editor.js';
 import { resizeObjectOnPresentation } from '../functions/objects.js';
 
@@ -59,7 +59,8 @@ function useObjectResize({
     };
   }, [isResizing]);
 
-  const handleResizeMouseDown = (e: React.MouseEvent, obj: SlideObject) => {
+  const handleResizeMouseDown = useCallback(
+  (e: React.MouseEvent, obj: SlideObject) => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
@@ -73,7 +74,7 @@ function useObjectResize({
     };
 
     setIsResizing(true);
-  };
+  }, [wasDraggedRef]);
 
   return {
     isResizing,

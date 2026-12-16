@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { Presentation } from '../types/presentation.js';
 import { SlideProperties } from './SlideProperties.js';
 import { InteractiveCanvas } from './InteractiveCanvas.js';
@@ -29,32 +29,39 @@ function Workspace({ presentation }: WorkspaceProps) {
   }
 
   const slideObjects = activeSlide.objects || [];
-  const selectedObject =
+  const selectedObject = useMemo(
+  () =>
     selectedObjectIds.length === 1
       ? slideObjects.find((obj) => obj.id === selectedObjectIds[0])
-      : undefined;
+      : undefined,
+  [slideObjects, selectedObjectIds]
+);
 
   return (
-    <main className={styles.workspaceContainer}>
-      <SlideProperties slide={activeSlide} presentation={presentation} />
-      <div className={styles.previewWrapper}>
-        <div className={styles.editorColumn}>
-          <div className={styles.toolbarSlot}>
-            {selectedObject?.type === 'text' && (
-              <TextStylePanel textObject={selectedObject} />
-            )}
-          </div>
-          <InteractiveCanvas
-            currentSlideId={activeSlide.id}
-            objects={slideObjects}
-            background={activeSlide.background}
-            selectedObjectIds={selectedObjectIds}
-            onSelectionChange={setSelectedObjectIds}
-          />
+  <main className={styles.workspaceContainer}>
+    <SlideProperties
+      slide={activeSlide}
+      presentation={presentation}
+      hasSelectedObject={selectedObjectIds.length > 0}
+    />
+    <div className={styles.previewWrapper}>
+      <div className={styles.editorColumn}>
+        <div className={styles.toolbarSlot}>
+          {selectedObject?.type === 'text' && (
+            <TextStylePanel textObject={selectedObject} />
+          )}
         </div>
+        <InteractiveCanvas
+          currentSlideId={activeSlide.id}
+          objects={slideObjects}
+          background={activeSlide.background}
+          selectedObjectIds={selectedObjectIds}
+          onSelectionChange={setSelectedObjectIds}
+        />
       </div>
-    </main>
-  );
+    </div>
+  </main>
+);
 }
 
 export { Workspace };

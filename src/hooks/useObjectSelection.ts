@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { dispatch } from '../editor.js';
 import { removeObjectFromPresentation } from '../functions/objects.js';
 
@@ -7,7 +7,7 @@ type UseObjectSelectionParams = {
   onSelectionChange: React.Dispatch<React.SetStateAction<string[]>>;
 };
 
-function useObjectSelection({ selectedObjectIds, onSelectionChange }: UseObjectSelectionParams) {
+function useObjectSelection( { selectedObjectIds, onSelectionChange }: UseObjectSelectionParams) {
   const wasDraggedRef = useRef(false);
   const startedOnObjectRef = useRef(false);
 
@@ -31,7 +31,9 @@ function useObjectSelection({ selectedObjectIds, onSelectionChange }: UseObjectS
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedObjectIds, onSelectionChange]);
 
-  const handleObjectClick = (e: React.MouseEvent, objectId: string) => {
+  const handleObjectClick = useCallback(
+    (e: React.MouseEvent, objectId: string) => {
+
     e.stopPropagation();
     startedOnObjectRef.current = false;
 
@@ -49,16 +51,16 @@ function useObjectSelection({ selectedObjectIds, onSelectionChange }: UseObjectS
     } else {
       onSelectionChange([objectId]);
     }
-  };
+  }, [onSelectionChange]);
 
-  const handleBackgroundClick = () => {
+  const handleBackgroundClick = useCallback(() => {
     if (startedOnObjectRef.current || wasDraggedRef.current) {
       startedOnObjectRef.current = false;
       wasDraggedRef.current = false;
       return;
     }
     onSelectionChange([]);
-  };
+  }, [onSelectionChange]);
 
   return {
     wasDraggedRef,

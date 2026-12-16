@@ -1,5 +1,5 @@
 import type { Slide } from '../types/slide.js';
-import type { TextObject, ImageObject, ObjectMoveUpdate, ObjectResizeUpdate, TextStyleUpdate } from '../types/objects.js';
+import type { TextObject, ImageObject, ObjectMoveUpdate, ObjectResizeUpdate, TextStyleUpdate, Position, Size } from '../types/objects.js';
 import { generateId } from './id.js';
 import type { Presentation } from '../types/presentation.js';
 
@@ -152,6 +152,36 @@ function updateTextObjectStyleOnPresentation(
   };
 }
 
+type AddImageParams = {
+  url: string;
+  position?: Position;
+  size?: Size;
+}
+
+function addImageObjectOnPresentation(
+  presentation: Presentation,
+  {  url,
+    position = { x: 200, y: 150 },
+    size = { width: 300, height: 200 },
+  }: AddImageParams): Presentation {
+  return {
+    ...presentation,
+    slides: presentation.slides.map((slide) => {
+      if (slide.id !== presentation.activeSlideId) {return slide}
+
+      return addImageObject(
+        slide,
+        url,
+        position.x,
+        position.y,
+        size.width,
+        size.height
+      );
+    }),
+  };
+}
+
+
 export {
   addTextObject,
   addImageObject,
@@ -162,5 +192,6 @@ export {
   removeObjectFromPresentation,
   moveObjectsOnPresentation,
   resizeObjectOnPresentation,
-  updateTextObjectStyleOnPresentation
+  updateTextObjectStyleOnPresentation,
+  addImageObjectOnPresentation
 };
