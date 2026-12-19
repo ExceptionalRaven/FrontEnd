@@ -1,4 +1,4 @@
-import type { Slide, Background } from '../types/slide.js';
+import type { Slide } from '../types/slide.js';
 import type { Presentation } from '../types/presentation.js';
 import { generateId } from './id.js';
 
@@ -82,14 +82,20 @@ function setSlideBackgroundImage(slide: Slide, imageUrl: string): Slide {
   };
 }
 
-function setSlideBackgroundGradient(slide: Slide, colors: string[], angle?: number): Slide {
+function setSlideBackgroundGradient(
+  slide: Slide,
+  colors: string[],
+  angle?: number,
+  kind: 'linear' | 'radial' = 'linear'
+): Slide {
   return {
     ...slide,
     background: {
       type: 'gradient',
       colors,
       ...(angle !== undefined ? { angle } : {}),
-    },
+      kind,
+    } as Slide['background'],
   };
 }
 
@@ -122,5 +128,5 @@ export {
   setSlideBackgroundImage,
   setSlideBackgroundGradient,
   clearSlideBackground,
-  updateActiveSlideBackground
+  updateActiveSlideBackground,
 };

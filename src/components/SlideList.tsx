@@ -1,6 +1,6 @@
 import type { Presentation } from '../types/presentation.js';
-import { dispatch } from '../editor.js';
-import { setActiveSlide, removeSlides } from '../functions/slide.js';
+import { useAppDispatch } from '../store/hooks.js';
+import { setActiveSlide, removeSlides } from '../store/slices/presentationSlice.js';
 import styles from './SlideList.module.css';
 
 type SlideListProps = {
@@ -8,10 +8,12 @@ type SlideListProps = {
 };
 
 function SlideList({ presentation }: SlideListProps) {
+  const dispatch = useAppDispatch();
+
   return (
     <aside className={styles.sidebar}>
       <h3 className={styles.title}>Слайды</h3>
-      
+
       <ul className={styles.list}>
         {presentation.slides.map((slide, index) => {
           const isActive = slide.id === presentation.activeSlideId;
@@ -19,11 +21,11 @@ function SlideList({ presentation }: SlideListProps) {
           return (
             <li
               key={slide.id}
-              onClick={() => dispatch(setActiveSlide, slide.id)}
+              onClick={() => dispatch(setActiveSlide(slide.id))}
               onContextMenu={(e) => {
                 e.preventDefault();
                 if (presentation.slides.length > 1) {
-                  dispatch(removeSlides, slide.id);
+                  dispatch(removeSlides({ slideIds: [slide.id] }));
                 } else {
                   alert('Нельзя удалить последний оставшийся слайд');
                 }
@@ -42,6 +44,6 @@ function SlideList({ presentation }: SlideListProps) {
       </ul>
     </aside>
   );
-};
+}
 
-export {SlideList}
+export { SlideList };

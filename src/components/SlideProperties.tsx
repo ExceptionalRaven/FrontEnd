@@ -1,19 +1,18 @@
-import { useState, useRef, useCallback } from 'react';
-import type { Slide } from '../types/slide';
-import type { Presentation } from '../types/presentation';
-import { dispatch } from '../editor.js';
-import { Button } from './Button.js';
-import { TextInput } from './TextInput.js';
-import { addTextObject } from '../functions/objects';
-import { useImageUpload } from '../hooks/useImageUpload.js';
-import styles from './SlideProperties.module.css';
+import { useState, useRef, useCallback, useEffect } from 'react';
+import type { Slide } from '../types/slide.js';
+import type { Presentation } from '../types/presentation.js';
+import { useAppDispatch } from '../store/hooks.js';
 import {
+  addTextObject,
   setSlideBackgroundColor,
   setSlideBackgroundImage,
   setSlideBackgroundGradient,
   clearSlideBackground,
-  updateActiveSlideBackground,
-} from '../functions/slide.js';
+} from '../store/slices/presentationSlice.js';
+import { Button } from './Button.js';
+import { TextInput } from './TextInput.js';
+import { useImageUpload } from '../hooks/useImageUpload.js';
+import styles from './SlideProperties.module.css';
 
 type SlidePropertiesProps = {
   slide: Slide;
@@ -21,17 +20,40 @@ type SlidePropertiesProps = {
   hasSelectedObject?: boolean;
 };
 
+const DEFAULT_GRADIENT_TYPE: 'linear' | 'radial' = 'linear';
+const DEFAULT_GRADIENT_COLOR_1 = '#ffffff';
+const DEFAULT_GRADIENT_COLOR_2 = '#0b57d0';
+const DEFAULT_GRADIENT_ANGLE = 90;
+
 function SlideProperties({
   slide,
   hasSelectedObject = false,
 }: SlidePropertiesProps) {
-  const [isBackgroundPanelVisible, setIsBackgroundPanelVisible] = useState(true);
+  const dispatch = useAppDispatch();
+  const [isBackgroundPanelVisible, setIsBackgroundPanelVisible] = useState(false);
   const bgFileInputRef = useRef<HTMLInputElement>(null);
 
-  const [gradientType, setGradientType] = useState<'linear' | 'radial'>('linear');
-  const [gradientColor1, setGradientColor1] = useState('#ffffff');
-  const [gradientColor2, setGradientColor2] = useState('#0b57d0');
-  const [gradientAngle, setGradientAngle] = useState(90);
+  const [gradientType, setGradientType] = useState<'linear' | 'radial'>(DEFAULT_GRADIENT_TYPE);
+  const [gradientColor1, setGradientColor1] = useState(DEFAULT_GRADIENT_COLOR_1);
+  const [gradientColor2, setGradientColor2] = useState(DEFAULT_GRADIENT_COLOR_2);
+  const [gradientAngle, setGradientAngle] = useState(DEFAULT_GRADIENT_ANGLE);
+
+  useEffect(() => {
+    if (slide.background.type === 'gradient') {
+      const bg = slide.background as Extract<Slide['background'], { type: 'gradient' }> & {
+        kind?: 'linear' | 'radial';
+      };
+      setGradientType(bg.kind ?? DEFAULT_GRADIENT_TYPE);
+      setGradientColor1(bg.colors[0] ?? DEFAULT_GRADIENT_COLOR_1);
+      setGradientColor2(bg.colors[1] ?? DEFAULT_GRADIENT_COLOR_2);
+      setGradientAngle(bg.angle ?? DEFAULT_GRADIENT_ANGLE);
+    } else {
+      setGradientType(DEFAULT_GRADIENT_TYPE);
+      setGradientColor1(DEFAULT_GRADIENT_COLOR_1);
+      setGradientColor2(DEFAULT_GRADIENT_COLOR_2);
+      setGradientAngle(DEFAULT_GRADIENT_ANGLE);
+    }
+  }, [slide.id, slide.background]);
 
   const currentColor =
     slide.background.type === 'color' ? slide.background.value : '#ffffff';
@@ -40,52 +62,11 @@ function SlideProperties({
     useImageUpload();
 
   const handleAddText = () => {
-    dispatch((currPresentation: Presentation) => {
-      const activeSlide = currPresentation.slides.find(
-        (s) => s.id === currPresentation.activeSlideId
-      );
-      if (!activeSlide) return currPresentation;
-
-      const updatedSlide = addTextObject(
-        activeSlide,
-        'Новый текст',
-        50,
-        50,
-        200,
-        50,
-        'Arial',
-        18,
-        '#000000'
-      );
-
-      return {
-        ...currPresentation,
-        slides: currPresentation.slides.map((s) =>
-          s.id === activeSlide.id ? updatedSlide : s
-        ),
-      };
-    });
+    dispatch(addTextObject(undefined));
   };
 
   const handleColorChange = (color: string) => {
-    dispatch((currPresentation: Presentation) => {
-      const activeSlide = currPresentation.slides.find(
-        (s) => s.id === currPresentation.activeSlideId
-      );
-      if (!activeSlide) return currPresentation;
-
-      const updatedSlide: Slide = {
-        ...activeSlide,
-        background: { type: 'color', value: color },
-      };
-
-      return {
-        ...currPresentation,
-        slides: currPresentation.slides.map((s) =>
-          s.id === activeSlide.id ? updatedSlide : s
-        ),
-      };
-    });
+    dispatch(setSlideBackgroundColor(color));
   };
 
   const handleOpenBgImageDialog = useCallback(() => {
@@ -103,31 +84,13 @@ function SlideProperties({
       const reader = new FileReader();
       reader.onload = () => {
         if (typeof reader.result === 'string') {
-          dispatch((currPresentation: Presentation) => {
-            const activeSlide = currPresentation.slides.find(
-              (s) => s.id === currPresentation.activeSlideId
-            );
-            if (!activeSlide) return currPresentation;
-
-            // Здесь можно вызвать ваш setSlideBackgroundImage
-            const updatedSlide: Slide = {
-              ...activeSlide,
-              background: { type: 'image', url: reader.result as string },
-            };
-
-            return {
-              ...currPresentation,
-              slides: currPresentation.slides.map((s) =>
-                s.id === activeSlide.id ? updatedSlide : s
-              ),
-            };
-          });
+          dispatch(setSlideBackgroundImage(reader.result));
         }
         e.target.value = '';
       };
       reader.readAsDataURL(file);
     },
-    []
+    [dispatch]
   );
 
   const handleApplyGradient = (
@@ -137,52 +100,17 @@ function SlideProperties({
     nextAngle: number
   ) => {
     const clampedAngle = ((nextAngle % 360) + 360) % 360;
-    dispatch((currPresentation: Presentation) => {
-      const activeSlide = currPresentation.slides.find(
-        (s) => s.id === currPresentation.activeSlideId
-      );
-      if (!activeSlide) return currPresentation;
-
-      // Здесь можно вызвать ваш setSlideBackgroundGradient
-      const updatedSlide: Slide = {
-        ...activeSlide,
-        background: {
-          type: 'gradient',
-          colors: [nextColor1, nextColor2],
-          angle: clampedAngle,
-          ...(nextType === 'radial' ? ({ kind: 'radial' } as const) : {}),
-        },
-      };
-
-      return {
-        ...currPresentation,
-        slides: currPresentation.slides.map((s) =>
-          s.id === activeSlide.id ? updatedSlide : s
-        ),
-      };
-    });
+    dispatch(
+      setSlideBackgroundGradient({
+        colors: [nextColor1, nextColor2],
+        angle: clampedAngle,
+        kind: nextType,
+      })
+    );
   };
 
   const handleClearBackground = () => {
-    dispatch((currPresentation: Presentation) => {
-      const activeSlide = currPresentation.slides.find(
-        (s) => s.id === currPresentation.activeSlideId
-      );
-      if (!activeSlide) return currPresentation;
-
-      // Здесь можно вызвать ваш clearSlideBackground
-      const updatedSlide: Slide = {
-        ...activeSlide,
-        background: { type: 'none' },
-      };
-
-      return {
-        ...currPresentation,
-        slides: currPresentation.slides.map((s) =>
-          s.id === activeSlide.id ? updatedSlide : s
-        ),
-      };
-    });
+    dispatch(clearSlideBackground());
   };
 
   return (

@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { SlideObject, Position } from '../types/objects.js';
-import { dispatch } from '../editor.js';
-import { moveObjectsOnPresentation } from '../functions/objects.js';
+import { useAppDispatch } from '../store/hooks.js';
+import { moveObjects } from '../store/slices/presentationSlice.js';
+import { useStore } from 'react-redux';
+import type { RootState } from '../store/index.js';
+import { pushHistory } from '../store/slices/historySlice.js';
 
 type DragInfo = {
   ids: string[];
@@ -28,8 +31,11 @@ function useObjectDrag({
   wasDraggedRef,
   startedOnObjectRef,
 }: UseObjectDragParams) {
+  const dispatch = useAppDispatch();
+  const store = useStore<RootState>();
   const [isDragging, setIsDragging] = useState(false);
   const dragInfoRef = useRef<DragInfo | null>(null);
+  const hasSavedSnapshotRef = useRef(false);
 
   useEffect(() => {
     dragInfoRef.current = null;
@@ -50,9 +56,10 @@ function useObjectDrag({
       const deltaX = currentMouseX - dragInfo.startMouse.x;
       const deltaY = currentMouseY - dragInfo.startMouse.y;
 
-      if (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2) {
-        wasDraggedRef.current = true;
-      }
+      const movedPastThreshold = Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2;
+      if (!movedPastThreshold) return;
+
+      wasDraggedRef.current = true;
 
       const updates = dragInfo.ids
         .filter((id) => dragInfo.initialPositions[id])
@@ -65,9 +72,16 @@ function useObjectDrag({
         }));
 
       if (updates.length > 0) {
-        dispatch(moveObjectsOnPresentation, updates);
-      }
-    };
+        if (!hasSavedSnapshotRef.current) {
+          const currentPresentation = store.getState().presentation.presentation;
+          if (currentPresentation) {
+            dispatch(pushHistory(currentPresentation));
+          }
+          hasSavedSnapshotRef.current = true;
+        }
+      dispatch(moveObjects(updates));
+    }
+  };
 
     const handleMouseUp = () => {
       dragInfoRef.current = null;
@@ -81,7 +95,7 @@ function useObjectDrag({
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, slideRef, wasDraggedRef]);
+  }, [isDragging, slideRef, wasDraggedRef, dispatch, store]);
 
   const handleObjectMouseDown = useCallback(
     (e: React.MouseEvent, objectId: string) => {
@@ -122,7 +136,9 @@ function useObjectDrag({
       };
 
       setIsDragging(true);
-  }, [objects, selectedObjectIds, onSelectionChange, slideRef, wasDraggedRef, startedOnObjectRef]);
+    },
+    [objects, selectedObjectIds, onSelectionChange, slideRef, wasDraggedRef, startedOnObjectRef]
+  );
 
   return {
     isDragging,
@@ -130,4 +146,4 @@ function useObjectDrag({
   };
 }
 
-export {useObjectDrag}
+export { useObjectDrag };

@@ -26,7 +26,16 @@ function getBackgroundStyle(background: Slide['background']): React.CSSPropertie
       };
     case 'gradient': {
       const angle = background.angle ?? 90;
-      const colors = background.colors.length > 0 ? background.colors : ['#ffffff', '#000000'];
+      const colors =
+        background.colors.length > 0 ? background.colors : ['#ffffff', '#000000'];
+      const kind = (background as { kind?: 'linear' | 'radial' }).kind ?? 'linear';
+
+      if (kind === 'radial') {
+        return {
+          background: `radial-gradient(circle, ${colors.join(', ')})`,
+        };
+      }
+
       return {
         background: `linear-gradient(${angle}deg, ${colors.join(', ')})`,
       };
@@ -53,4 +62,4 @@ function SlidePreview({ slide, width = 800, height = 450 }: SlidePreviewProps) {
   );
 }
 
-export {SlidePreview, getBackgroundStyle}
+export { SlidePreview, getBackgroundStyle };

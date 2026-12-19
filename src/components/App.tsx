@@ -1,28 +1,64 @@
-import type { Presentation } from '../types/presentation.js';
-import { setPreviewMode, getPreviewMode } from '../editor.js';
+import { useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { setPreviewMode } from '../store/slices/presentationSlice.js';
+import { getPresentation, getIsPreviewMode } from '../store/slices/selectors.js';
+import { useAppDispatch } from '../store/hooks.js';
+import { useHistoryUI } from '../hooks/useHistoryUI.js';
 import { Toolbar } from './Toolbar.js';
 import { SlideList } from './SlideList.js';
 import { Workspace } from './Workspace.js';
 import { PreviewOverlay } from './PreviewOverlay.js';
+import styles from './App.module.css';
 
-interface AppProps {
-  presentation: Presentation;
-}
+function App() {
+  const presentation = useSelector(getPresentation);
+  const isPreviewMode = useSelector(getIsPreviewMode);
+  const dispatch = useAppDispatch();
+  const { onUndo, onRedo } = useHistoryUI();
 
-function App({ presentation }: AppProps) {
-  if (getPreviewMode()) {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditingField =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable;
+
+      if (isEditingField) return;
+
+      if (e.ctrlKey || e.metaKey) {
+        const key = e.key.toLowerCase();
+        if (key === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          onUndo();
+        } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+          e.preventDefault();
+          onRedo();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onUndo, onRedo]);
+
+  if (!presentation) {
+    return <div>Загрузка...</div>;
+  }
+
+  if (isPreviewMode) {
     return (
       <PreviewOverlay
         presentation={presentation}
-        onClose={() => setPreviewMode(false)}
+        onClose={() => dispatch(setPreviewMode(false))}
       />
     );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
+    <div className={styles.appContainer}>
       <Toolbar presentation={presentation} />
-      <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+      <div className={styles.mainArea}>
         <SlideList presentation={presentation} />
         <Workspace presentation={presentation} />
       </div>

@@ -15,7 +15,7 @@ describe('Управление объектами на слайде', () => {
     const withImage = addImageObject(slide, 'image.png', 0, 0, 200, 200);
     expect(withImage.objects.length).toBe(1);
     expect(withImage.objects[0].type).toBe('image');
-    expect(slide.objects.length).toBe(0); // Проверка иммутабельности
+    expect(slide.objects.length).toBe(0);
   });
 
   it('moveObject и resizeObject — трансформация объектов', () => {
@@ -60,6 +60,6 @@ describe('Управление объектами на слайде', () => {
 
     const removed = removeObject(withText, objId);
     expect(removed.objects.length).toBe(0);
-    expect(withText.objects.length).toBe(1); // Проверка иммутабельности
+    expect(withText.objects.length).toBe(1);
   });
 });

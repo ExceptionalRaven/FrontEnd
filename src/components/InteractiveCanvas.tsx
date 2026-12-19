@@ -5,6 +5,9 @@ import { useObjectSelection } from '../hooks/useObjectSelection.js';
 import { useObjectDrag } from '../hooks/useObjectDrag.js';
 import { useObjectResize } from '../hooks/useObjectResize.js';
 import styles from './InteractiveCanvas.module.css';
+import { getBackgroundStyle } from './SlidePreview.js';
+
+
 
 type InteractiveCanvasProps = {
   currentSlideId: string;
@@ -12,20 +15,6 @@ type InteractiveCanvasProps = {
   background: Slide['background'];
   selectedObjectIds: string[];
   onSelectionChange: React.Dispatch<React.SetStateAction<string[]>>;
-};
-
-const getBackgroundStyle = (background: Slide['background']): React.CSSProperties => {
-  if (background.type === 'color') {
-    return { backgroundColor: background.value };
-  }
-  if (background.type === 'image') {
-    return {
-      backgroundImage: `url(${background.url})`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-    };
-  }
-  return { backgroundColor: '#ffffff' };
 };
 
 const InteractiveCanvas = ({
@@ -90,6 +79,7 @@ const InteractiveCanvas = ({
               height: `${obj.size.height}px`,
             }}
           >
+          
             {obj.type === 'text' && (
               <span
                 className={styles.textContent}

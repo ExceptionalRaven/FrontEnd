@@ -14,6 +14,7 @@ type GradientBackground = {
   type: 'gradient';
   colors: string[];
   angle?: number;
+  kind?: 'linear' | 'radial';
 };
 
 type Background = 

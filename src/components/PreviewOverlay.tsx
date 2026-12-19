@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { Presentation } from '../types/presentation.js'; // или путь к вашим типам
+import type { Presentation } from '../types/presentation.js';
 import { Button } from './Button.js';
 import styles from './PreviewOverlay.module.css';
 
@@ -9,9 +9,9 @@ type PreviewOverlayProps = {
 };
 
 function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
-  const [currentIndex, setCurrentIndex] = useState(0); //!!!
+  const [currentIndex, setCurrentIndex] = useState(0);
   const slides = presentation.slides;
-  const currentSlide = slides[currentIndex] || slides[0]; //!!!
+  const currentSlide = slides[currentIndex] || slides[0];
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
